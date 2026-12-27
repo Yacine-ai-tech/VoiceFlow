@@ -183,17 +183,25 @@ _stt_ready = asyncio.Event()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    skip_local_preload = (
+        os.getenv("VOICEFLOW_TRANSCRIPTION_MODE", "").strip().lower() == "remote"
+        or os.getenv("SKIP_LOCAL_PRELOAD", "").strip().lower() in ("1", "true", "yes")
+    )
     # Preload the Kokoro pipeline during server boot so the first TTS request is fast
-    try:
-        asyncio.create_task(tts_service.preload_kokoro())
-    except Exception as e:
-        log.warning("Background Kokoro preloading initialization error: %s", e)
+    if not skip_local_preload:
+        try:
+            asyncio.create_task(tts_service.preload_kokoro())
+        except Exception as e:
+            log.warning("Background Kokoro preloading initialization error: %s", e)
 
     async def _preload_stt() -> None:
         try:
-            from services.transcription_adapter import _whisperx_service
-            await asyncio.to_thread(_whisperx_service.preload)
-            log.info("Speech-to-text model preloaded")
+            if not skip_local_preload:
+                from services.transcription_adapter import _whisperx_service
+                await asyncio.to_thread(_whisperx_service.preload)
+                log.info("Speech-to-text model preloaded")
+            else:
+                log.info("Speech-to-text local preload skipped (remote mode)")
         except Exception as exc:
             log.warning("Speech-to-text preload skipped: %s", exc)
         finally:
