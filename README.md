@@ -7,6 +7,62 @@
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-WER_2.2%25-green?style=flat)](https://voiceflow.ysiddo-ai-projects.app/benchmark)
 [![Guide](https://img.shields.io/badge/Docs-User_Guide-blue?style=flat)](https://voiceflow.ysiddo-ai-projects.app/guide)
 
+A multi-provider speech-to-text router and a two-way voice agent (`WS /realtime`) that can call AgentKit tools. Without a diarisation token it returns no speaker labels rather than inventing them.
+
+## Architecture
+
+The components, request paths and design decisions are described in
+[`ARCHITECTURE.md`](ARCHITECTURE.md) (interactive version in the app under **Architecture**), and
+every configuration variable is described in [`.env.example`](.env.example).
+`GET /ready` returns 503 `warming_up` until the speech-to-text model is loaded; `GET /health`
+is a liveness probe.
+
+```
+            ┌──────────┐
+            │  Audio   │
+            └────┬─────┘
+                 ▼
+   ┌─────────────────────────┐
+   │  TranscriptionRouter    │ ← provider (remote | groq | deepgram | assemblyai | local)
+   └────┬────────────────────┘
+        ▼
+   ┌─────────────────────────┐
+   │   MeetingAnalyzer       │ ← analysis type (meeting | sales_call | …)
+   │   (multi-LLM by tier)   │
+   └────┬────────────────────┘
+        ▼
+        Structured JSON
+
+   WS /realtime ◀──▶ OpenAI Realtime or Gemini Live ──▶ tools at AGENT_TOOLS_URL (optional)
+```
+
+## Verified results
+
+| Measure | Result |
+|---|---|
+| LibriSpeech, large-v3 on GPU (N=150) | 2.2% WER, 0.8% CER |
+| LibriSpeech, base on CPU (N=500) | 6.4% WER |
+| Gemini Live (N=25) | 1.157s handshake, 0.940s first chunk, 25/25 complete |
+| Meeting extraction, synthetic scripts | 92.4% action-item precision, 94.8% owner identification |
+| AgentKit tool discovery | 9 tools |
+
+Method and data: [BENCHMARK.md](BENCHMARK.md) · [RESEARCH.md](RESEARCH.md)
+
+## Quickstart
+
+```bash
+git clone https://github.com/Yacine-ai-tech/VoiceFlow.git && cd VoiceFlow
+pip install -r requirements.txt && cp .env.example .env    # GROQ_API_KEY at minimum
+uvicorn api:app --port 8002
+```
+
+> **Honest limitations and trade-offs**
+> - Meeting figures come from synthetic scripts, not recorded meetings.
+> - No diarisation error rate has been measured.
+> - Microphone-to-speaker latency and the OpenAI Realtime path are unmeasured.
+
+## About and links
+
 **Speech to structured intelligence.** A full web dashboard over four transcription
 providers, five per-type analysis routes, and a real-time voice agent with external
 tool-calling.
@@ -16,6 +72,17 @@ tool-calling.
 - **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://voiceflow.ysiddo-ai-projects.app/benchmark)
 - **User Guide:** [Online User Guide](https://voiceflow.ysiddo-ai-projects.app/guide)
 - **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+
+## Setup details
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env  # add GROQ_API_KEY at minimum
+uvicorn api:app --port 8002
+```
+
+Then open http://localhost:8002/.
 
 ## What It Does
 
@@ -50,42 +117,6 @@ tool-calling.
   ask about revenue, anomalies, or a forecast), but the bridge carries no AgentKit-specific
   code; any compliant service works.
 - **80+ tests** across smoke, API, analyzer, voice, end-to-end, WebSocket, and real-time paths.
-
-## Quick Start
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env  # add GROQ_API_KEY at minimum
-uvicorn api:app --port 8002
-```
-
-Then open http://localhost:8002/.
-
-## Architecture
-
-The components, request paths and design decisions are described in
-[`ARCHITECTURE.md`](ARCHITECTURE.md) (interactive version in the app under **Architecture**), and
-every configuration variable is described in [`.env.example`](.env.example).
-`GET /ready` returns 503 `warming_up` until the speech-to-text model is loaded; `GET /health`
-is a liveness probe.
-
-```
-            ┌──────────┐
-            │  Audio   │
-            └────┬─────┘
-                 ▼
-   ┌─────────────────────────┐
-   │  TranscriptionRouter    │ ← provider (local | groq | deepgram | assemblyai)
-   └────┬────────────────────┘
-        ▼
-   ┌─────────────────────────┐
-   │   MeetingAnalyzer       │ ← analysis type (meeting | sales_call | …)
-   │   (multi-LLM by tier)   │
-   └────┬────────────────────┘
-        ▼
-        Structured JSON
-```
 
 ## Use Cases
 
