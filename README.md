@@ -61,6 +61,16 @@ uvicorn api:app --port 8002
 > - No diarisation error rate has been measured.
 > - Microphone-to-speaker latency and the OpenAI Realtime path are unmeasured.
 
+### Install from PyPI
+
+```bash
+pip install omnismart-voiceflow
+voiceflow-server serve   # API on http://127.0.0.1:8002
+```
+
+The package contains the API server only, without the web interface. Provider keys are read from
+the environment.
+
 ## About and links
 
 **Speech to structured intelligence.** A full web dashboard over four transcription
