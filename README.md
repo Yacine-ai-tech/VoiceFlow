@@ -7,15 +7,7 @@
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-WER_2.2%25-green?style=flat)](https://voiceflow.ysiddo-ai-projects.app/benchmark)
 [![Guide](https://img.shields.io/badge/Docs-User_Guide-blue?style=flat)](https://voiceflow.ysiddo-ai-projects.app/guide)
 
-**Speech to structured intelligence.** A full web dashboard over four transcription
-providers, five per-type analysis routes, and a real-time voice agent with external
-tool-calling.
-
-**Live application (record in your browser):** [voiceflow.ysiddo-ai-projects.app](https://voiceflow.ysiddo-ai-projects.app). Bidirectional real-time audio with Gemini Live and multi-provider transcription..
-- **Research Background:** [`RESEARCH.md`](RESEARCH.md) / [Online Research Documentation](https://voiceflow.ysiddo-ai-projects.app/research)
-- **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://voiceflow.ysiddo-ai-projects.app/benchmark)
-- **User Guide:** [Online User Guide](https://voiceflow.ysiddo-ai-projects.app/guide)
-- **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+A multi-provider speech-to-text router and a two-way voice agent (`WS /realtime`) that can call AgentKit tools. Without a diarisation token it returns no speaker labels rather than inventing them.
 
 ## Architecture
 
@@ -44,7 +36,44 @@ is a liveness probe.
    WS /realtime ◀──▶ OpenAI Realtime or Gemini Live ──▶ tools at AGENT_TOOLS_URL (optional)
 ```
 
-## Quick Start
+## Verified results
+
+| Measure | Result |
+|---|---|
+| LibriSpeech, large-v3 on GPU (N=150) | 2.2% WER, 0.8% CER |
+| LibriSpeech, base on CPU (N=500) | 6.4% WER |
+| Gemini Live (N=25) | 1.157s handshake, 0.940s first chunk, 25/25 complete |
+| Meeting extraction, synthetic scripts | 92.4% action-item precision, 94.8% owner identification |
+| AgentKit tool discovery | 9 tools |
+
+Method and data: [BENCHMARK.md](BENCHMARK.md) · [RESEARCH.md](RESEARCH.md)
+
+## Quickstart
+
+```bash
+git clone https://github.com/Yacine-ai-tech/VoiceFlow.git && cd VoiceFlow
+pip install -r requirements.txt && cp .env.example .env    # GROQ_API_KEY at minimum
+uvicorn api:app --port 8002
+```
+
+> **Honest limitations and trade-offs**
+> - Meeting figures come from synthetic scripts, not recorded meetings.
+> - No diarisation error rate has been measured.
+> - Microphone-to-speaker latency and the OpenAI Realtime path are unmeasured.
+
+## About and links
+
+**Speech to structured intelligence.** A full web dashboard over four transcription
+providers, five per-type analysis routes, and a real-time voice agent with external
+tool-calling.
+
+**Live application (record in your browser):** [voiceflow.ysiddo-ai-projects.app](https://voiceflow.ysiddo-ai-projects.app). Bidirectional real-time audio with Gemini Live and multi-provider transcription..
+- **Research Background:** [`RESEARCH.md`](RESEARCH.md) / [Online Research Documentation](https://voiceflow.ysiddo-ai-projects.app/research)
+- **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://voiceflow.ysiddo-ai-projects.app/benchmark)
+- **User Guide:** [Online User Guide](https://voiceflow.ysiddo-ai-projects.app/guide)
+- **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+
+## Setup details
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -163,15 +192,6 @@ Results are served live by `GET /benchmarks` and reported in
 [WER_BENCHMARK.md](eval/WER_BENCHMARK.md),
 [MULTI_PROVIDER_BENCHMARK.md](eval/MULTI_PROVIDER_BENCHMARK.md), and
 [ACTION_ITEM_BENCHMARK.md](eval/ACTION_ITEM_BENCHMARK.md).
-
-## Limitations
-
-- **The action-item benchmark uses synthetic scripts** (LLM-generated meetings turned into audio),
-  not real recorded meetings.
-- No diarization error rate has been measured for this pyannote/NeMo integration.
-- The full microphone-to-speaker latency and the OpenAI Realtime path are unmeasured.
-
-Details: [BENCHMARK.md](BENCHMARK.md) and [RESEARCH.md](RESEARCH.md).
 
 ## Support the project
 
