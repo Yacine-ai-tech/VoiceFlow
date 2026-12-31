@@ -1,0 +1,41 @@
+name: Package
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          pip install build hatchling twine
+          python packaging/build_pypi.py
+          twine check dist/pypi/*
+      - name: Install into a clean environment and start the server
+        env:
+          INFERENCE_MODE: api
+          SKIP_LOCAL_PRELOAD: "true"
+          TELEMETRY_OPT_OUT: "1"
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/pypi/*.whl
+          cd /tmp
+          /tmp/clean/bin/voiceflow-server serve --port 8600 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fs http://127.0.0.1:8600/health && exit 0
+            sleep 2
+          done
+          cat server.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist/pypi/
