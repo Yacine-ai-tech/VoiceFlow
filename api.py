@@ -326,7 +326,8 @@ def _license_beacon():
     if not beacon_url or os.environ.get("LICENSE_BEACON_DISABLE", "").lower() in ("1", "true", "yes"):
         return
     try:
-        import json, urllib.request
+        import json
+        import urllib.request
         payload = json.dumps({
             "project": os.environ.get("LICENSE_BEACON_PROJECT", "voiceflow"),
             "instance_id": _telemetry_instance_id(),
@@ -338,6 +339,7 @@ def _license_beacon():
         urllib.request.urlopen(req, timeout=5).read()
     except Exception:
         pass
+
 
 threading.Thread(target=_send_telemetry, daemon=True).start()
 threading.Thread(target=_license_beacon, daemon=True).start()
@@ -522,6 +524,7 @@ def _duration_from_transcript(trans: Any) -> Optional[float]:
 _MEDIA_ROOT = _os.environ.get("VOICEFLOW_MEDIA_DIR") or _os.environ.get("FILE_STORAGE_DIR") or "/data/voiceflow_media"
 _S3_CLIENT = None
 
+
 def _s3():
     """S3-compatible store (Garage/MinIO/S3) when MEDIA_S3_* envs are set."""
     global _S3_CLIENT
@@ -541,11 +544,14 @@ def _s3():
             log.warning("S3 client init failed: %s", e)
             return None
     return _S3_CLIENT
+
+
 _MEDIA_EXT = {
     "audio/wav": "wav", "audio/x-wav": "wav", "audio/wave": "wav",
     "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/mp4": "m4a", "audio/m4a": "m4a",
     "audio/ogg": "ogg", "audio/webm": "webm", "audio/flac": "flac", "audio/aac": "aac",
 }
+
 
 def _store_audio(audio: bytes, filename: Optional[str], content_type: Optional[str]) -> Optional[str]:
     """Persist uploaded audio for admin review. Returns a path relative to
@@ -553,7 +559,8 @@ def _store_audio(audio: bytes, filename: Optional[str], content_type: Optional[s
     if not audio:
         return None
     try:
-        import time, uuid
+        import time
+        import uuid
         ext = _MEDIA_EXT.get((content_type or "").split(";")[0].strip().lower())
         if not ext:
             guess = (filename or "").rsplit(".", 1)
