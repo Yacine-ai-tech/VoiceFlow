@@ -17,6 +17,44 @@ tool-calling.
 - **User Guide:** [Online User Guide](https://voiceflow.ysiddo-ai-projects.app/guide)
 - **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
 
+## Architecture
+
+The components, request paths and design decisions are described in
+[`ARCHITECTURE.md`](ARCHITECTURE.md) (interactive version in the app under **Architecture**), and
+every configuration variable is described in [`.env.example`](.env.example).
+`GET /ready` returns 503 `warming_up` until the speech-to-text model is loaded; `GET /health`
+is a liveness probe.
+
+```
+            ┌──────────┐
+            │  Audio   │
+            └────┬─────┘
+                 ▼
+   ┌─────────────────────────┐
+   │  TranscriptionRouter    │ ← provider (remote | groq | deepgram | assemblyai | local)
+   └────┬────────────────────┘
+        ▼
+   ┌─────────────────────────┐
+   │   MeetingAnalyzer       │ ← analysis type (meeting | sales_call | …)
+   │   (multi-LLM by tier)   │
+   └────┬────────────────────┘
+        ▼
+        Structured JSON
+
+   WS /realtime ◀──▶ OpenAI Realtime or Gemini Live ──▶ tools at AGENT_TOOLS_URL (optional)
+```
+
+## Quick Start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env  # add GROQ_API_KEY at minimum
+uvicorn api:app --port 8002
+```
+
+Then open http://localhost:8002/.
+
 ## What It Does
 
 - **Transcription router**: an optional remote host, Groq Whisper, Deepgram and AssemblyAI in the
@@ -50,42 +88,6 @@ tool-calling.
   ask about revenue, anomalies, or a forecast), but the bridge carries no AgentKit-specific
   code; any compliant service works.
 - **80+ tests** across smoke, API, analyzer, voice, end-to-end, WebSocket, and real-time paths.
-
-## Quick Start
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env  # add GROQ_API_KEY at minimum
-uvicorn api:app --port 8002
-```
-
-Then open http://localhost:8002/.
-
-## Architecture
-
-The components, request paths and design decisions are described in
-[`ARCHITECTURE.md`](ARCHITECTURE.md) (interactive version in the app under **Architecture**), and
-every configuration variable is described in [`.env.example`](.env.example).
-`GET /ready` returns 503 `warming_up` until the speech-to-text model is loaded; `GET /health`
-is a liveness probe.
-
-```
-            ┌──────────┐
-            │  Audio   │
-            └────┬─────┘
-                 ▼
-   ┌─────────────────────────┐
-   │  TranscriptionRouter    │ ← provider (local | groq | deepgram | assemblyai)
-   └────┬────────────────────┘
-        ▼
-   ┌─────────────────────────┐
-   │   MeetingAnalyzer       │ ← analysis type (meeting | sales_call | …)
-   │   (multi-LLM by tier)   │
-   └────┬────────────────────┘
-        ▼
-        Structured JSON
-```
 
 ## Use Cases
 
@@ -161,6 +163,15 @@ Results are served live by `GET /benchmarks` and reported in
 [WER_BENCHMARK.md](eval/WER_BENCHMARK.md),
 [MULTI_PROVIDER_BENCHMARK.md](eval/MULTI_PROVIDER_BENCHMARK.md), and
 [ACTION_ITEM_BENCHMARK.md](eval/ACTION_ITEM_BENCHMARK.md).
+
+## Limitations
+
+- **The action-item benchmark uses synthetic scripts** (LLM-generated meetings turned into audio),
+  not real recorded meetings.
+- No diarization error rate has been measured for this pyannote/NeMo integration.
+- The full microphone-to-speaker latency and the OpenAI Realtime path are unmeasured.
+
+Details: [BENCHMARK.md](BENCHMARK.md) and [RESEARCH.md](RESEARCH.md).
 
 ## Support the project
 
