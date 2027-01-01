@@ -29,7 +29,7 @@ def test_db_real_roundtrip_when_configured():
         with db.get_conn() as conn:
             pass
     except Exception as e:
-        pytest.skip(f"Neon Postgres unreachable from test environment: {e}")
+        pytest.skip(f"Postgres unreachable from test environment: {e}")
     session_id = "pytest-db-roundtrip-session"
     db.save_counter(session_id, "analyze:meeting", 7)
     counters = db.load_all_counters()

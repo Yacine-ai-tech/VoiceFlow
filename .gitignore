@@ -54,7 +54,7 @@ Architecture.md
 drafts/
 steps.md
 
-# Redesigned SPA: built bundle IS deployed (Render Docker copies the repo)
+# Redesigned SPA: built bundle IS deployed (the image copies the repo)
 frontend/node_modules/
 !frontend/dist/
 !frontend/dist/**
