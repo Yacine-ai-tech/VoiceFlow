@@ -15,7 +15,7 @@ import tempfile
 
 NAME = "omnismart-voiceflow"
 PACKAGE = "voiceflow_server"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 SUMMARY = "VoiceFlow API server: multi-provider speech to text and a realtime voice agent."
 INCLUDE = ["api.py", "core", "services"]
 SKIP = ("pytest", "pytest-asyncio")
