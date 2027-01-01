@@ -218,7 +218,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="VoiceFlow",
-    version="0.1.0",
+    version="0.1.1",
     description="Speech → structured intelligence.",
     lifespan=lifespan,
 )
@@ -784,7 +784,7 @@ async def dashboard():
 
 @app.get("/health")
 async def health() -> Dict[str, Any]:
-    return {"status": "ok", "service": "voiceflow", "version": "0.1.0"}
+    return {"status": "ok", "service": "voiceflow", "version": "0.1.1"}
 
 
 @app.get("/ready")
