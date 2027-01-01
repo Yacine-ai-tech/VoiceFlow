@@ -1,3 +1,4 @@
+import { StartHere } from "./StartHere";
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -149,6 +150,7 @@ export function AppShell({
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto max-w-6xl px-5 py-8 lg:px-10"
           >
+            <StartHere />
             {children}
           </motion.div>
         </main>
