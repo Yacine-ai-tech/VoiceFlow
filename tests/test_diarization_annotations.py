@@ -97,18 +97,18 @@ def test_annotate_endpoint_validation():
                     "time": "00:15",
                     "speaker": "Speaker 0",
                     "type": "decision",
-                    "title": "Adopt Neon Postgres",
-                    "note": "Team agreed to use Neon for database branches",
-                    "quote": "Let's proceed with Neon.",
+                    "title": "Adopt managed Postgres",
+                    "note": "Team agreed to use managed Postgres for database branches",
+                    "quote": "Let's proceed with managed Postgres.",
                 }
             ],
             "counts": {"decision": 1},
         }),
     ):
-        res = client.post("/annotate", json={"text": "Let's proceed with Neon."})
+        res = client.post("/annotate", json={"text": "Let's proceed with managed Postgres."})
         assert res.status_code == 200
         data = res.json()
         assert data["summary"] == "Meeting discussion on project milestones."
         assert len(data["annotations"]) == 1
-        assert data["annotations"][0]["title"] == "Adopt Neon Postgres"
+        assert data["annotations"][0]["title"] == "Adopt managed Postgres"
         assert data["counts"]["decision"] == 1

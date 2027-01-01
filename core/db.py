@@ -36,14 +36,6 @@ _pool_lock = threading.Lock()
 _schema_ready = False
 
 
-def _get_pooler_url(url: str) -> str:
-    """Enforce Neon PgBouncer -pooler endpoint to eliminate TCP/TLS handshake latency."""
-    if not url or "-pooler" in url or "neon.tech" not in url:
-        return url
-    import re
-    return re.sub(r'(@ep-[a-z0-9-]+)(\.[a-z0-9-.]*neon\.tech)', r'\1-pooler\2', url)
-
-
 def _get_pool():
     global _pool
     if _pool is not None:
@@ -51,7 +43,7 @@ def _get_pool():
     with _pool_lock:
         if _pool is None:
             from psycopg_pool import ConnectionPool
-            pool_url = _get_pooler_url(settings.POSTGRES_URL)
+            pool_url = settings.POSTGRES_URL
             _pool = ConnectionPool(
                 pool_url,
                 min_size=0,
@@ -67,7 +59,7 @@ def _get_pool():
             # closed and every getconn() raises PoolClosed("not open yet").
             # wait=False returns immediately — connections are created lazily.
             _pool.open(wait=False)
-            log.info("✅ VoiceFlow Neon connection pool initialized (min=2, max=10, pooler enabled)")
+            log.info("✅ VoiceFlow Postgres connection pool initialized (min=2, max=10, pooler enabled)")
     return _pool
 
 

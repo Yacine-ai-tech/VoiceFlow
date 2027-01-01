@@ -13,3 +13,15 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <App />
   </React.StrictMode>,
 );
+
+// Optional usage analytics, off unless the build sets VITE_ANALYTICS_SRC. The script honours
+// Do Not Track and Global Privacy Control.
+const analyticsSrc = import.meta.env.VITE_ANALYTICS_SRC;
+if (analyticsSrc) {
+  const script = document.createElement("script");
+  script.defer = true;
+  script.src = analyticsSrc;
+  script.dataset.service = "VoiceFlow";
+  script.dataset.source = "demo";
+  document.head.appendChild(script);
+}

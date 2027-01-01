@@ -125,7 +125,7 @@ jobs:
                       print(f'Health check passed: {response.json()}')
                       break
                   elif response.status_code in (401, 403):
-                      print(f'Cloudflare WAF / Token gate challenge on runner IP (status {response.status_code}) — skipping blocking check')
+                      print(f'Request blocked on runner IP (status {response.status_code}) — skipping blocking check')
                       break
               except Exception as e:
                   print(f'Waiting for live service (attempt {i+1}/15): {e}')
