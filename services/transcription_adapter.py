@@ -173,7 +173,7 @@ def _enrich_diarization_if_needed(text: str, segments: list[dict[str, Any]]) -> 
                     "Respond ONLY with valid JSON: {\"turns\": [{\"i\": 0, \"speaker\": \"Speaker 0\"}, ...]}"
                 )
                 comp = client.chat.completions.create(
-                    model="openai/gpt-oss-120b",
+                    model=os.getenv("DIARIZATION_LLM_MODEL", "openai/gpt-oss-120b"),
                     messages=[
                         {"role": "system", "content": prompt},
                         {"role": "user", "content": _json.dumps(turns_summary)},
